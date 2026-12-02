@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -50,6 +51,9 @@ func TestExtractChaptersDifferentVersion(t *testing.T) {
 func TestDownloadPDFSuccess(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(
 		func(w http.ResponseWriter, r *http.Request) {
+			if !strings.Contains(r.Header.Get("User-Agent"), "Safari") {
+				t.Errorf("User-Agent = %q, want a browser agent", r.Header.Get("User-Agent"))
+			}
 			w.Header().Set("Content-Type", "application/pdf")
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write([]byte("%PDF-1.4 test content"))

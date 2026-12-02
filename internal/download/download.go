@@ -13,6 +13,13 @@ import (
 
 const DocsBaseURL = "https://docs.redhat.com/en/documentation/red_hat_openshift_data_foundation"
 
+// browserUserAgent identifies the downloader as a normal browser.
+// The docs edge rejects the default Go client name.
+const browserUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
+
+// pdfPause is the wait between PDF downloads so the docs site is not hit in a burst.
+const pdfPause = 10 * time.Second
+
 // ExtractChapters extracts unique chapter identifiers from the TOC HTML.
 func ExtractChapters(html string, version string) []string {
 	pattern := regexp.MustCompile(
@@ -64,6 +71,8 @@ func DownloadPDF(
 	if err != nil {
 		return false, fmt.Errorf("creating request: %w", err)
 	}
+	req.Header.Set("User-Agent", browserUserAgent)
+	req.Header.Set("Accept", "application/pdf,*/*;q=0.8")
 
 	resp, err := client.Do(req)
 	if err != nil {
@@ -127,7 +136,14 @@ func Run(version string, force bool) error {
 		Timeout: 2 * time.Minute,
 	}
 
-	resp, err := client.Get(tocURL)
+	tocReq, err := http.NewRequest(http.MethodGet, tocURL, nil)
+	if err != nil {
+		return fmt.Errorf("creating TOC request: %w", err)
+	}
+	tocReq.Header.Set("User-Agent", browserUserAgent)
+	tocReq.Header.Set("Accept", "text/html,*/*;q=0.8")
+
+	resp, err := client.Do(tocReq)
 	if err != nil {
 		return fmt.Errorf("fetching TOC: %w", err)
 	}
@@ -169,6 +185,14 @@ func Run(version string, force bool) error {
 		filePath := filepath.Join(outputDir, filename)
 
 		fmt.Printf("\n[%d/%d] %s\n", i+1, len(chapters), filename)
+
+		if i > 0 {
+			info, statErr := os.Stat(filePath)
+			if statErr != nil || info.Size() == 0 {
+				fmt.Println("Waiting 10s before the next PDF")
+				time.Sleep(pdfPause)
+			}
+		}
 
 		pdfURL := fmt.Sprintf(
 			"%s/%s/pdf/%s/%s.pdf",
