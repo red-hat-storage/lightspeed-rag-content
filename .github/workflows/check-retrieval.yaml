@@ -62,7 +62,7 @@ jobs:
             else
               echo "RESULT: FAIL ($expected not in top 3)"
             fi
-          done < tests/questions.txt > retrieval-results.txt
+          done < "questions/${DOC_VERSION}/questions.txt" > retrieval-results.txt
 
           cat retrieval-results.txt
           echo "---- summary ----"
