@@ -1,6 +1,6 @@
 # Tool image: embedding model and generate_embeddings_tool.py.
 # https://docs.redhat.com/en/documentation/red_hat_openshift_lightspeed/1.0/html/configure/ols-configuring-openshift-lightspeed#providing-custom-knowledge-to-the-llm_ols-configuring-openshift-lightspeed
-ARG BYOK_TOOL_IMAGE=quay.io/redhat-user-workloads/crt-nshift-lightspeed-tenant/lightspeed-rag-tool:latest
+ARG BYOK_TOOL_IMAGE=quay.io/ocs-dev/rag-tool@sha256:12a8efd9532b6cdbda2cf1181b799a2c37c733fb8bb12e9b4051b77abed4c493
 # Final image. The operator mounts /rag/vector_db from this stage.
 ARG UBI_BASE_IMAGE=registry.access.redhat.com/ubi9/ubi-micro@sha256:f45ee3d1f8ea8cd490298769daac2ac61da902e83715186145ac2e65322ddfc8
 
