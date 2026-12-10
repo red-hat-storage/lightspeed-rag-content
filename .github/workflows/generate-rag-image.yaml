@@ -2,6 +2,10 @@ name: Generate RAG Image
 
 on:
   workflow_dispatch:
+    inputs:
+      doc_version:
+        description: ODF docs version
+        default: "4.22"
 
 concurrency:
   group: generate-rag-image
@@ -9,6 +13,9 @@ concurrency:
 
 permissions:
   contents: read
+
+env:
+  DOC_VERSION: ${{ inputs.doc_version || '4.22' }}
 
 jobs:
   generate-rag-image:
@@ -22,5 +29,5 @@ jobs:
       - name: Build the RAG image
         run: |
           docker build -f Containerfile \
-            --build-arg DOC_VERSION=4.22 \
+            --build-arg DOC_VERSION="$DOC_VERSION" \
             -t odf-ols-byok:latest .
