@@ -176,29 +176,3 @@ func looksLikeSecret(value string) bool {
 	hasDigit := strings.ContainsAny(value, "0123456789")
 	return hasLetter && hasDigit
 }
-
-// RedactDirectory rewrites parsed markdown that was produced before redaction existed.
-func RedactDirectory(dir string) error {
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return fmt.Errorf("reading %s: %w", dir, err)
-	}
-	for _, entry := range entries {
-		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".md") {
-			continue
-		}
-		path := filepath.Join(dir, entry.Name())
-		body, err := os.ReadFile(path)
-		if err != nil {
-			return fmt.Errorf("reading %s: %w", path, err)
-		}
-		redacted := RedactSecrets(string(body))
-		if redacted == string(body) {
-			continue
-		}
-		if err := os.WriteFile(path, []byte(redacted), 0644); err != nil {
-			return fmt.Errorf("writing %s: %w", path, err)
-		}
-	}
-	return nil
-}
