@@ -386,7 +386,7 @@ CHAPTER 4. DYNAMICALLY PROVISIONED OPENSHIFT DATA FOUNDATION DEPLOYED ON VMWARE
          If the rook-ceph-osd pod is in terminating state, use the force option to delete
          the pod.
 
-                   $ oc delete pod rook-ceph-osd-0-6d77d6c7c6-m8xj6 --force --grace-period=0
+                   $ oc delete -n openshift-storage pod rook-ceph-osd-0-6d77d6c7c6-m8xj6 --grace-period=0 --force
 
          Example output:
 
